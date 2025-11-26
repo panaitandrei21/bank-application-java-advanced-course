@@ -12,8 +12,7 @@ import com.luxoft.bankapp.exceptions.OverdraftLimitExceededException;
 import com.luxoft.bankapp.service.BankReport;
 import com.luxoft.bankapp.service.BankService;
 
-import java.util.Arrays;
-import java.util.SortedSet;
+import java.util.*;
 
 public class BankApplication {
 	
@@ -23,33 +22,38 @@ public class BankApplication {
 	public static void main(String[] args) {
 		boolean runStatisticsMode = Arrays.asList(args).contains(STATS_COMMAND);
 		bank = new Bank();
+
 		modifyBank();
 		printBalance();
 		BankService.printMaximumAmountToWithdraw(bank);
 		if (runStatisticsMode) {
-			displayyStatistics();
+			displayStatistics(new BankReport());
 		}
 	}
 
-	private static void displayyStatistics() {
-		BankReport report = new BankReport();
+	private static void displayStatistics(BankReport report) {
+		System.out.println("Number of clients: " + report.getNumberOfClients(bank));
+		System.out.println("Number of accounts: " + report.getNumberOfAccounts(bank));
+		System.out.println("Total sum in accounts: " + report.getTotalSumInAccounts(bank));
+		System.out.println("Bank credit sum: " + report.getBankCreditSum(bank));
 
-		System.out.println("--- Bank Statistics Report ---");
-
-		int clientCount = report.getNumberOfClients(bank);
-		System.out.printf("Total Clients: %d%n", clientCount);
-
-		double totalBalance = report.getTotalSumInAccounts(bank);
-		System.out.printf("Total Sum in Accounts: $%.2f%n", totalBalance);
-
-		try {
-			SortedSet<Client> sortedClients = report.getClientsSorted(bank);
-			System.out.println("Clients Sorted Alphabetically: " + sortedClients.toString());
-		} catch (Exception e) {
-			System.err.println("Could not display sorted clients: " + e.getMessage());
+		System.out.println("Clients sorted:");
+		for (Client c : report.getClientsSorted(bank)) {
+			System.out.println("  " + c.getClientGreeting());
 		}
 
-		System.out.println("------------------------------");
+		System.out.println("Accounts sorted by balance:");
+		for (Account a : report.getAccountsSortedBySum(bank)) {
+			System.out.println("  id=" + a.getId() + ", balance=" + a.getBalance());
+		}
+
+		System.out.println("Clients by city:");
+		for (Map.Entry<String, java.util.List<Client>> entry : report.getClientsByCity(bank).entrySet()) {
+			System.out.println("City: " + entry.getKey());
+			for (Client c : entry.getValue()) {
+				System.out.println("  " + c.getName());
+			}
+		}
 	}
 
 	private static void modifyBank() {
