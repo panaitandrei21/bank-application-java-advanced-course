@@ -1,14 +1,13 @@
 package com.luxoft.bankapp.domain;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 public class Client {
 	
 	private String name;
 	private Gender gender;
-	private List<Account> accounts = new ArrayList<Account>();
+	private Set<Account> accounts = new HashSet<>();
+	private String city;
 
 	public Client(String name, Gender gender) {
 		this.name = name;
@@ -26,9 +25,17 @@ public class Client {
 	public Gender getGender() {
 		return gender;
 	}
-	
-	public List<Account> getAccounts() {
-		return Collections.unmodifiableList(accounts);
+
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
+	public Set<Account> getAccounts() {
+		return Collections.unmodifiableSet(accounts);
 	}
 	
 	public String getClientGreeting() {
@@ -39,6 +46,18 @@ public class Client {
 		}
 	}
 	
+	@Override
+	public boolean equals(Object o) {
+		if (o == null || getClass() != o.getClass()) return false;
+		Client client = (Client) o;
+		return Objects.equals(getName(), client.getName()) && getGender() == client.getGender() && Objects.equals(getAccounts(), client.getAccounts());
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(getName(), getGender(), getAccounts());
+	}
+
 	@Override
 	public String toString() {
 		return getClientGreeting();

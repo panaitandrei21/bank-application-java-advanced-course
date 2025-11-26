@@ -2,6 +2,8 @@ package com.luxoft.bankapp.domain;
 
 import com.luxoft.bankapp.exceptions.NotEnoughFundsException;
 
+import java.util.Objects;
+
 public abstract class AbstractAccount implements Account {
 	
 	private int id;
@@ -43,4 +45,16 @@ public abstract class AbstractAccount implements Account {
 		return balance;
 	}
 
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (o == null || getClass() != o.getClass()) return false;
+		AbstractAccount that = (AbstractAccount) o;
+		return id == that.id;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(id);
+	}
 }
