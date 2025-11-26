@@ -29,6 +29,7 @@ public class BankApplication {
 		if (runStatisticsMode) {
 			displayStatistics(new BankReport());
 		}
+		bank.close();
 	}
 
 	private static void displayStatistics(BankReport report) {
@@ -57,8 +58,7 @@ public class BankApplication {
 	}
 
 	private static void modifyBank() {
-		BankReport report = new BankReport();
-		Client client1 = new Client("John", Gender.MALE);
+        Client client1 = new Client("John", Gender.MALE);
 		Account account1 = new SavingAccount(1, 100);
 		Account account2 = new CheckingAccount(2, 100, 20);
 		client1.addAccount(account1);

@@ -8,6 +8,7 @@ public class Client {
 	private Gender gender;
 	private Set<Account> accounts = new HashSet<>();
 	private String city;
+	private String email;
 
 	public Client(String name, Gender gender) {
 		this.name = name;
@@ -32,6 +33,14 @@ public class Client {
 
 	public void setCity(String city) {
 		this.city = city;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
 	}
 
 	public Set<Account> getAccounts() {

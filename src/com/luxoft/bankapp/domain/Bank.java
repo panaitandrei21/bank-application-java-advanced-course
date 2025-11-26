@@ -4,13 +4,15 @@ import java.text.DateFormat;
 import java.util.*;
 
 import com.luxoft.bankapp.exceptions.ClientExistsException;
+import com.luxoft.bankapp.service.EmailService;
 import com.luxoft.bankapp.utils.ClientRegistrationListener;
 
 public class Bank {
 	
 	private final Set<Client> clients = new HashSet<>();
 	private final List<ClientRegistrationListener> listeners = new ArrayList<ClientRegistrationListener>();
-	
+	private final EmailService emailService = new EmailService();
+
 	private int printedClients = 0;
 	private int emailedClients = 0;
 	private int debuggedClients = 0;
@@ -50,6 +52,10 @@ public class Bank {
 	public Set<Client> getClients() {
 		return Collections.unmodifiableSet(clients);
 	}
+
+	public void close() {
+		emailService.close();
+	}
 	
 	class PrintClientListener implements ClientRegistrationListener {
 		@Override 
@@ -64,6 +70,7 @@ public class Bank {
 		@Override 
 		public void onClientAdded(Client client) {
 	        System.out.println("Notification email for client " + client.getName() + " to be sent");
+			emailService.sendNotificationEmail(new Email(client, "bank@luxoft.com", client.getEmail(), "Welcome to the bank!", "Welcome to the bank!"));
 	        emailedClients++;
 	    }
 	}
@@ -77,7 +84,3 @@ public class Bank {
     }
 
 }
-
-
-
-
