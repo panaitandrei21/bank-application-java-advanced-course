@@ -3,30 +3,38 @@ package com.luxoft.bankapp.service;
 import com.luxoft.bankapp.domain.Email;
 import com.luxoft.bankapp.utils.Queue;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
 public class EmailService {
 
     private final Queue queue = new Queue();
-    private final Thread worker;
-    private volatile boolean running = true;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     public EmailService() {
-        worker = new Thread(() -> {
-            while (running) {
-                try {
-                    Email email = queue.get();
-                    if (email == null) {
-                        break;
-                    }
-                    System.out.println("Sending email to " + email.to() + " for client "
-                            + (email.client() != null ? email.client().getName() : null)
-                            + " with subject: " + email.subject());
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
+        executor.submit(this::emailWorker);
+    }
+
+    private void emailWorker() {
+        while (!Thread.currentThread().isInterrupted()) {
+            try {
+                Email email = queue.get();
+
+                if (email == null) {
                     break;
                 }
+
+                System.out.println("Sending email to " + email.to() + " for client "
+                        + (email.client() != null ? email.client().getName() : null)
+                        + " with subject: " + email.subject());
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
             }
-        });
-        worker.start();
+        }
+        System.out.println("Email worker thread shutting down.");
     }
 
     public void sendNotificationEmail(Email email) {
@@ -34,8 +42,15 @@ public class EmailService {
     }
 
     public void close() {
-        running = false;
         queue.close();
-        worker.interrupt();
+
+        executor.shutdownNow();
+        try {
+            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                System.err.println("Email service did not shut down in 5 seconds.");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
